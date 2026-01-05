@@ -1,0 +1,7 @@
+<h2>Login Form</h2>
+<form action="/auth/login" method="post">
+  <label>Username: <input type="text" name="username" value="{{defaultUsername}}"></label><br>
+  <label>Password: <input type="password" name="password"></label><br>
+  <button type="submit">Login</button>
+  {{#if error}}<p style="color:red;">{{error}}</p>{{/if}}
+</form>
