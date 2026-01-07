@@ -1,6 +1,7 @@
-import { Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Req, Session, UseGuards } from '@nestjs/common';
 import { UserService } from './user.service';
-import { JwtAuthGuard } from 'src/auth/jwt-auth.guard';
+import { IsAuthenticatedGuard } from 'src/auth/guards/is-authenticated/is-authenticated.guard';
+import { Session as ExpressSession } from 'express-session';
 
 @Controller('user')
 export class UserController {
@@ -8,11 +9,13 @@ export class UserController {
     private readonly userService: UserService,
   ) {}
 
+  @UseGuards(IsAuthenticatedGuard)
   @Get('profile')
-  @UseGuards(JwtAuthGuard)
-  profile() {}
+  profile(@Req() req, @Session() session: ExpressSession) {
+    return {user: req.user, session};
+  }
 
+  @UseGuards(IsAuthenticatedGuard)
   @Post('profile')
-  @UseGuards(JwtAuthGuard)
   postProfile() {}
 }

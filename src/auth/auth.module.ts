@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { PassportModule } from '@nestjs/passport';
 import { UserModule } from 'src/users/user.module';
@@ -7,18 +7,36 @@ import { JwtModule } from '@nestjs/jwt';
 import { jwtConstants } from './constsnts';
 import { AuthController } from './auth.controller';
 import { JwtStrategy } from './jwt.strategy';
+import session from 'express-session';
+import passport from 'passport';
+import { UserSerializer } from './user.serializer';
 
 @Module({
   imports: [
     UserModule,
-    PassportModule,
-    JwtModule.register({
-      secret: jwtConstants.secret,
-      signOptions: { expiresIn: '60s' },
+    PassportModule.register({
+      session: true,
     }),
   ],
-  providers: [AuthService, LocalStrategy, JwtStrategy],
+  providers: [
+    AuthService,
+    LocalStrategy,
+    UserSerializer,
+  ],
   controllers: [AuthController],
   exports: [AuthService],
 })
-export class AuthModule {}
+export class AuthModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(
+        session({
+          secret: 'session secret', // @todo
+          resave: false,
+          saveUninitialized: false,
+        }),
+        passport.session(),
+      )
+      .forRoutes('*');
+  }
+}

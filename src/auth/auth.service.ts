@@ -6,7 +6,7 @@ import { JwtService } from '@nestjs/jwt';
 export class AuthService {
   constructor(
     private readonly userService: UserService,
-    private readonly jwtService: JwtService,
+    // private readonly jwtService: JwtService,
   ) {}
 
   async validateUser(email: string, passowrd: string): Promise<any> {
@@ -22,15 +22,15 @@ export class AuthService {
     return null;
   }
 
-  async login(user: any) {
-    const payload = {
-      email: user.email,
-      username: user.name,
-      sub: user.id,
-    };
+  // async login(user: any) {
+  //   const payload = {
+  //     email: user.email,
+  //     username: user.name,
+  //     sub: user.id,
+  //   };
 
-    return {
-      access_token: this.jwtService.sign(payload),
-    }
-  }
+  //   return {
+  //     access_token: this.jwtService.sign(payload),
+  //   }
+  // }
 }
